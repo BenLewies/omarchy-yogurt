@@ -33,14 +33,14 @@ BarWidget {
     }
     readonly property var nativeEntries: nativeMenu.children.values
     readonly property bool paused: !!Model.pick(nativeEntries, "resume", NativeLabels.labels)
-    readonly property bool recording: !!trayItem && (!!Model.pick(nativeEntries, "stop", NativeLabels.labels) || !!library.recording)
+    readonly property bool recording: !!Model.pick(nativeEntries, "stop", NativeLabels.labels) || (library.appRunning === true && !!library.recording)
     readonly property string elapsed: {
         if (library.recording) return Model.elapsed(library.recording.startedAt, now)
         var tooltip = trayItem ? String(trayItem.tooltipTitle || "") + " " + String(trayItem.tooltipDescription || "") : ""
         var timer = tooltip.match(/\b\d{1,2}:\d{2}(?::\d{2})?\b/)
         return timer ? timer[0] : "—"
     }
-    readonly property string mode: Model.modeFor(!!trayItem, recording, paused)
+    readonly property string mode: Model.modeFor(!!trayItem, recording, paused, library.appRunning)
     readonly property color accent: mode === "recording" ? "#fb7185" : mode === "paused" ? "#fbbf24" : "#a78bfa"
     readonly property var roleEntries: ({
         start: Model.pick(nativeEntries, "start", NativeLabels.labels),
@@ -92,7 +92,7 @@ BarWidget {
         target:"bjl.yogurt"
         enabled:!!root.hostWindow && !!root.hostWindow.screen && Quickshell.screens.length>0 && root.hostWindow.screen.name === Quickshell.screens[0].name
         function toggleMenu(): void { root.focusedWidget().toggle() }
-        function statusText(): string { return JSON.stringify({mode:root.mode,elapsed:root.elapsed,connected:!!root.trayItem,libraryAvailable:!!root.library.available,lastPollAt:root.library.updatedAt||0,controls:Object.keys(root.roleEntries).filter(k=>!!root.roleEntries[k])}) }
+        function statusText(): string { return JSON.stringify({mode:root.mode,elapsed:root.elapsed,connected:!!root.trayItem||root.library.appRunning===true,appRunning:root.library.appRunning===undefined?null:root.library.appRunning,trayAvailable:!!root.trayItem,libraryAvailable:!!root.library.available,lastPollAt:root.library.updatedAt||0,controls:Object.keys(root.roleEntries).filter(k=>!!root.roleEntries[k]&&root.roleEntries[k].enabled)}) }
         function panelGeometry(): string { return JSON.stringify({open:menu.open,x:menu.cardOrigin.x,y:menu.cardOrigin.y,width:menu.contentWidth,height:menu.drawnHeight,screen:root.hostWindow&&root.hostWindow.screen?root.hostWindow.screen.name:""}) }
     }
     Process {

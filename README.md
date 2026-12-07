@@ -183,10 +183,26 @@ omarchy shell bjl.yogurt toggleMenu
 
 ## A helping hand
 
-**“Yogurt isn’t connected” even though the app is open?**  
-Check that Yogurt’s tray icon is enabled. The plugin finds Yogurt by its tray
-identity, including Electron’s `Yogurt_status_icon_1` name. If you just installed
-or updated the plugin, restart the Omarchy shell to clear cached QML.
+**Yogurt is running, but its tray icon is missing?**
+Yogurt Bar detects your main Yogurt process independently of the tray. It shows
+“Yogurt is running” and continues reading your local library and recording
+metadata. The main button opens Yogurt whenever native recording controls are
+unavailable. You can start, pause or finish recordings in Yogurt itself; tray
+controls return automatically if its icon reappears. No reinstall or settings
+repair is required to use this fallback.
+
+App liveness, library access and native controls are separate capabilities.
+An unreadable process list produces an uncertain status, never an assertion
+that Yogurt is closed. A closed app’s leftover database recording is not shown
+as live. Alternate `profileDirectory` values match the app’s `--user-data-dir`;
+otherwise the default Yogurt profile is used. Pause/resume state is available
+through native controls; database metadata alone cannot confirm a pause.
+
+The current integration uses local process identity, read-only SQLite metadata
+and Yogurt’s native tray menu. Yogurt’s installed MCP interface supplies meeting
+retrieval, not the recording control API this bar needs. A supported local API
+with live status and recording commands would be preferable when Yogurt offers
+one; this plugin does not patch Yogurt or invoke its private Electron IPC.
 
 **The timer or recent sessions are missing?**  
 Check `profileDirectory`. The plugin reads the local `yogurt.db` in read-only

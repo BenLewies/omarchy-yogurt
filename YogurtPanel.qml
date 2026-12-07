@@ -24,6 +24,7 @@ FocusScope {
     signal dismiss()
     signal refresh()
     signal nativeAction(var entry)
+    readonly property string primaryRole:Model.primaryRole(recording, roleEntries)
     readonly property bool recording:mode==="recording"||mode==="paused"
     readonly property color ink:Color.foreground
     readonly property color muted:Qt.rgba(ink.r,ink.g,ink.b,.58)
@@ -68,19 +69,19 @@ FocusScope {
                     Layout.fillWidth:true;verticalPadding:Style.space(11);bordered:true;focusable:true
                     id:primaryAction
                     text:"";implicitHeight:Style.space(44)
-                    readonly property string actionLabel:root.mode==="offline"?strings.t("open"):root.recording?strings.t("stop"):strings.t("start")
+                    readonly property string actionLabel:strings.t(root.primaryRole)
                     Accessible.name:actionLabel
                     Row {
                         anchors.centerIn:parent;spacing:Style.space(9)
-                        ToolIcon{anchors.verticalCenter:parent.verticalCenter;kind:root.mode==="offline"?"library":root.recording?"stop":"record";color:primaryAction.foreground;width:Style.space(19);height:width}
+                        ToolIcon{anchors.verticalCenter:parent.verticalCenter;kind:root.primaryRole==="open"?"library":root.recording?"stop":"record";color:primaryAction.foreground;width:Style.space(19);height:width}
                         Text{anchors.verticalCenter:parent.verticalCenter;text:primaryAction.actionLabel;textFormat:Text.PlainText;color:primaryAction.foreground;font.pixelSize:Style.font.body}
                     }
                     foreground:root.mode==="recording"?"#fb7185":"#c4b5fd"
-                    enabled:root.mode==="offline"||!!(root.recording?root.roleEntries.stop:root.roleEntries.start)
-                    onClicked:{if(root.mode==="offline")root.openApp();else root.request(root.recording?"stop":"start")}
+                    enabled:true
+                    onClicked:{if(root.primaryRole==="open")root.openApp();else root.request(root.primaryRole)}
                 }
                 Button {
-                    visible:root.recording;verticalPadding:Style.space(11);bordered:true;focusable:true
+                    visible:root.recording&&!!(root.roleEntries.pause||root.roleEntries.resume);verticalPadding:Style.space(11);bordered:true;focusable:true
                     id:pauseAction
                     text:"";implicitHeight:Style.space(44);implicitWidth:Style.space(104)
                     Accessible.name:strings.t(root.mode==="paused"?"resume":"pause")
@@ -99,8 +100,8 @@ FocusScope {
                 onClicked:root.setupApp()
             }
             Text {
-                visible:root.mode!=="offline"&&!root.recording&&!root.roleEntries.start
-                Layout.fillWidth:true;text:strings.t("controls.loading");textFormat:Text.PlainText;color:root.muted;font.pixelSize:Style.font.bodySmall;wrapMode:Text.WordWrap
+                visible:(root.mode==="running"||root.recording||root.mode==="ready")&&root.primaryRole==="open"
+                Layout.fillWidth:true;text:strings.t("controls.unavailable");textFormat:Text.PlainText;color:root.muted;font.pixelSize:Style.font.bodySmall;wrapMode:Text.WordWrap
             }
             Text {visible:root.errorText.length>0;Layout.fillWidth:true;text:root.errorText;textFormat:Text.PlainText;color:"#fb7185";font.pixelSize:Style.font.bodySmall;wrapMode:Text.WordWrap}
             Rectangle {Layout.fillWidth:true;height:1;color:root.ink;opacity:.10}

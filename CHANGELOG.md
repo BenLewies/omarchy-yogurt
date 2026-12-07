@@ -1,8 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
+- Detect Yogurt’s main process independently of its tray, with profile matching and an explicit unknown state when detection is unavailable.
+- Keep library access and recording metadata working when the tray is absent; ignore recording leftovers when the app is closed.
+- Offer Open Yogurt whenever native start/stop controls are unavailable, instead of a disabled button or an endless connecting message.
+- Expose app, tray, library and enabled controls separately in diagnostic status.
 - Setup picks the official AppImage for the computer's architecture. ARM64 (aarch64) is prepared and is offered once an official Yogurt release includes `Yogurt-linux-arm64.AppImage` and its checksum is pinned.
+
 
 ## 1.2.0
 

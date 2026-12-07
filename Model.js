@@ -13,7 +13,17 @@ function extraActionText(text, hideTitles, hiddenLabel, hiddenDescription) {
     return hideTitles ? {label:hiddenLabel, description:hiddenDescription}
                       : {label:literal(text,24), description:literal(text)}
 }
-function modeFor(connected, recording, paused) { return !connected ? "offline" : recording ? (paused ? "paused" : "recording") : "ready" }
+function modeFor(trayAvailable, recording, paused, appRunning) {
+    if (trayAvailable || appRunning === true) {
+        if (recording) return paused ? "paused" : "recording"
+        return trayAvailable ? "ready" : "running"
+    }
+    return appRunning === false ? "offline" : "unknown"
+}
+function primaryRole(recording, entries) {
+    var role = recording ? "stop" : "start"
+    return entries && entries[role] && entries[role].enabled ? role : "open"
+}
 function isYogurt(item) {
     var identity = String(item.id || "") + " " + String(item.title || "") + " " + String(item.tooltipTitle || "")
     return /(^|[^a-z])yogurt([^a-z]|$)/i.test(identity)
@@ -45,4 +55,4 @@ function safeCommand(value) {
     for (var i = 0; i < value.length; i++) if (typeof value[i] !== "string" || value[i].length > 2048 || value[i].indexOf("\u0000") >= 0) return []
     return value
 }
-if (typeof module !== "undefined") module.exports = {extraActionText:extraActionText,extraActions:extraActions,modeFor:modeFor,isYogurt:isYogurt,literal:literal,tooltipText:tooltipText,roleFor:roleFor,pick:pick,elapsed:elapsed,duration:duration,safeCommand:safeCommand}
+if (typeof module !== "undefined") module.exports = {extraActionText:extraActionText,extraActions:extraActions,modeFor:modeFor,primaryRole:primaryRole,isYogurt:isYogurt,literal:literal,tooltipText:tooltipText,roleFor:roleFor,pick:pick,elapsed:elapsed,duration:duration,safeCommand:safeCommand}

@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shlex
 import sqlite3
 import time
 from urllib.parse import quote
@@ -51,11 +52,74 @@ def snapshot(profile=None):
         return {'available': False, 'recording': None, 'recent': [], 'message': 'library-unavailable'}
 
 
+def app_running(profile=None, proc=Path('/proc')):
+    """Detect this user's main Yogurt process, independently of tray and library.
+
+    None means detection is unavailable. A database alone is never liveness.
+    Explicit alternate profiles must match --user-data-dir on the process.
+    """
+    default = Path(os.environ.get('XDG_CONFIG_HOME', str(Path.home() / '.config'))) / 'Yogurt'
+    target = Path(profile).expanduser().resolve() if profile else default.resolve()
+    uncertain = False
+    try:
+        processes = list(proc.iterdir())
+    except OSError:
+        return None
+    for process in processes:
+        if not process.name.isdigit():
+            continue
+        try:
+            if process.stat().st_uid != os.getuid():
+                continue
+            args = (process / 'cmdline').read_bytes().decode('utf-8', errors='replace').split('\0')
+            # Electron can rewrite argv into one space-separated process title.
+            # Prefer the kernel's executable identity, then normalize that title.
+            try:
+                name = Path(os.readlink(process / 'exe')).name.lower()
+            except FileNotFoundError:
+                name = Path(args[0].split(' ', 1)[0]).name.lower()
+            if len([arg for arg in args if arg]) == 1:
+                try:
+                    args = shlex.split(args[0])
+                except ValueError:
+                    uncertain = True
+                    continue
+            native = name in ('yogurt', 'yogurt-bin', 'yogurt.appimage') or (name.startswith('yogurt-') and name.endswith('.appimage'))
+            electron = name == 'electron' and any('/yogurt/' in arg.lower() for arg in args[1:])
+            if not (native or electron) or any(arg.startswith('--type=') for arg in args):
+                continue
+            data_dir = None
+            for index, arg in enumerate(args):
+                if arg.startswith('--user-data-dir='):
+                    data_dir = arg.split('=', 1)[1]
+                elif arg == '--user-data-dir' and index + 1 < len(args):
+                    data_dir = args[index + 1]
+            actual = Path(data_dir).expanduser().resolve() if data_dir else default.resolve()
+            if actual == target:
+                return True
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        except OSError:
+            uncertain = True
+    return None if uncertain else False
+
+
+def collect_status(profile=None, proc=Path('/proc')):
+    result = snapshot(profile)
+    result['appRunning'] = app_running(profile, proc)
+    result.setdefault('updatedAt', int(time.time() * 1000))
+    # Crash leftovers can retain state=recording indefinitely. Only advertise
+    # live metadata when a matching app is actually running.
+    if result['appRunning'] is not True:
+        result['recording'] = None
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--profile', help='Directory containing Yogurt\'s yogurt.db')
     args = parser.parse_args()
-    print(json.dumps(snapshot(args.profile), ensure_ascii=True))
+    print(json.dumps(collect_status(args.profile), ensure_ascii=True))
 
 
 if __name__ == '__main__':

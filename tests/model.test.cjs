@@ -15,7 +15,7 @@ assert(!m.isYogurt({id:"unrelated",title:"Something else"}));
 assert.equal(m.modeFor(true,false,false),'ready');
 assert.equal(m.modeFor(true,true,false),'recording');
 assert.equal(m.modeFor(true,true,true),'paused');
-assert.equal(m.modeFor(false,false,false),'offline');
+assert.equal(m.modeFor(false,false,false,false),'offline');
 const extra={text:'Join and record',enabled:true,hasChildren:false,isSeparator:false};
 const known={text:'Ask Yogurt',enabled:true,hasChildren:false,isSeparator:false};
 assert.deepEqual(m.extraActions([known,extra,{text:'Recording · Example',enabled:false},{text:'Recent',enabled:true,hasChildren:true},{isSeparator:true,enabled:true}],labels),[extra]);
@@ -39,3 +39,16 @@ for(const title of [secret,'📅 Current meeting: Private medical appointment','
 }
 m.extraActions([calendar],labels)[0].triggered();assert.equal(calendarFired,1);
 console.log('Passed: calendar title privacy, tooltip/accessibility presentation, toggling and unchanged native actions.');
+
+// Liveness, library and controls are independent; a missing tray is usable.
+assert.equal(m.modeFor(false,false,false,true),'running');
+assert.equal(m.modeFor(false,true,false,true),'recording');
+assert.equal(m.modeFor(false,true,false,false),'offline');
+assert.equal(m.modeFor(false,false,false,null),'unknown');
+assert.equal(m.modeFor(true,false,false,null),'ready');
+assert.equal(m.primaryRole(false,{}),'open');
+assert.equal(m.primaryRole(true,{}),'open');
+assert.equal(m.primaryRole(true,{stop:{enabled:false}}),'open');
+assert.equal(m.primaryRole(true,{stop:{enabled:true}}),'stop');
+assert.equal(m.primaryRole(false,{start:{enabled:true}}),'start');
+console.log('Passed: tray-independent liveness, recording and actionable controls fallback.');
