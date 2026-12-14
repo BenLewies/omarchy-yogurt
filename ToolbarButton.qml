@@ -2,6 +2,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui as Ui
 import "Model.js" as Model
 
@@ -30,7 +31,7 @@ Ui.Button {
             anchors.horizontalCenter:parent.horizontalCenter
             width:root.width-Style.space(6)
             text:root.label;textFormat:Text.PlainText
-            color:Color.foreground;font.pixelSize:Style.space(10.5)
+            color:Commons.Color.foreground;font.pixelSize:Style.space(10.5)
             horizontalAlignment:Text.AlignHCenter;elide:Text.ElideRight
         }
     }

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -26,7 +27,7 @@ FocusScope {
     signal nativeAction(var entry)
     readonly property string primaryRole:Model.primaryRole(recording, roleEntries)
     readonly property bool recording:mode==="recording"||mode==="paused"
-    readonly property color ink:Color.foreground
+    readonly property color ink:Commons.Color.foreground
     readonly property color muted:Qt.rgba(ink.r,ink.g,ink.b,.58)
     implicitHeight:content.implicitHeight
     Keys.onEscapePressed:root.dismiss()

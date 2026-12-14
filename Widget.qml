@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Services.SystemTray
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 import "NativeLabels.js" as NativeLabels
@@ -120,7 +121,7 @@ BarWidget {
             Item {
                 width:Style.space(20);height:width
                 Image {anchors.fill:parent;source:Qt.resolvedUrl("assets/yogurt.png");sourceSize:Qt.size(64,64);smooth:true;opacity:root.mode==="offline"?.45:1}
-                Rectangle {visible:root.recording;anchors.right:parent.right;anchors.bottom:parent.bottom;width:Style.space(7);height:width;radius:width/2;color:root.accent;border.width:1;border.color:Color.background}
+                Rectangle {visible:root.recording;anchors.right:parent.right;anchors.bottom:parent.bottom;width:Style.space(7);height:width;radius:width/2;color:root.accent;border.width:1;border.color:Commons.Color.background}
             }
             Text {visible:root.recording&&!root.vertical;text:root.elapsed;textFormat:Text.PlainText;color:root.accent;font.family:"monospace";font.pixelSize:Style.font.bodySmall;font.bold:true;anchors.verticalCenter:parent.verticalCenter}
         }

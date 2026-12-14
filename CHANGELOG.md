@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Qualify Omarchy theme colors with `Commons.Color` in the widget and panel controls to avoid Qt 6.12 QtQuick.Color shadowing (Omarchy 4.5 / 4.6+).
+
 ## 1.3.0
 
 - Detect Yogurt’s main process independently of its tray, with profile matching and an explicit unknown state when detection is unavailable.
